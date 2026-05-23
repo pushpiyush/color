@@ -2,7 +2,7 @@
 
 A simple and interactive **Color Palette Generator / Color Tools UI** built with modern web technologies.
 
-Live Demo: https://piyushforcode.github.io/color/
+Live Demo: https://pushpiyush.github.io/color/
 
 ## 💡 Features
 
