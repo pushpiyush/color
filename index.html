@@ -1,232 +1,260 @@
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="author" content="Piyush" />
-    <meta name="description" content="All 16M colors" />
-    <meta name="keywords" content="color picker, hex, rgb, hsl, 16 million colors, color explorer">
-    <meta property="og:title" content="Explore 16M Colors">
-    <meta property="og:description" content="Interactive color explorer with HEX, RGB, HSL conversions, search, bookmarks, color names and all 16M colors.">
-    <meta property="og:image" content="preview.png">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <title>Colors</title>
-    <link rel="stylesheet" href="css/index.css" />
-    <script src="js/index.js" defer></script>
-    <!--Google Api for Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fleur+De+Leah&family=IBM+Plex+Serif:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
-  </head>
-  
-  
-  <body>
-    
-    <header>
-      <nav id="top-nav">
-        <h1 id="title">Colours</h1>
-        <div>
-          <div id="theme-icon" class="material-symbols-outlined" onclick ="toggleTheme()">light_mode</div>
-          <div id="bookmark-icon" class="material-symbols-outlined" onclick="toggleBookmark()">bookmark</div>
-        </div>
-      </nav>
-    </header>
-    
-    <header>
-      <nav id="bottom-nav">
-        <div id="dashboard-icon" class="material-symbols-outlined bottom-icon" onclick="bottomIcon(this); dashboardIcon();">dashboard</div>
-        <div id="text-format-icon" class="material-symbols-outlined bottom-icon" onclick="bottomIcon(this); textFormatIcon();">text_format</div>
-        <div id="main-icon" class="material-symbols-outlined bottom-icon" onclick="bottomIcon(this); mainIcon();">deployed_code</div>
-        <div id="search-icon" class="material-symbols-outlined bottom-icon" onclick="bottomIcon(this); searchIcon();">search</div>
-        <div id="menu-icon" class="material-symbols-outlined bottom-icon" onclick="bottomIcon(this)">menu</div>
-      </nav>
-    </header>
-  
-    <!-- Color Cards -->
-    <section>
-      <div id="grid-head"></div>
-      <div id="grid-para"></div>
-      <div id="grid-toolbar" class="hidden">
-        <div id="similar">
-          <span class="material-symbols-outlined">blur_on</span>
-          <span>Similar</span>
-          <div id="similar-options">
-            <label for="similar-radius">
-              Radius
-              <input id="similar-radius" type="number" placeholder="20" value="20">
-            </label>
-            <label for="similar-step">
-              Step
-              <input id="similar-step" type="number" placeholder="5" value="5">
-            </label>
-            <label for="similar-limit">
-              Limit
-              <input id="similar-limit" type="number" placeholder="50" value="50">
-            </label>
-            <button id="similar-button">Generate</button>
-          </div>
-        </div>
-        <div id="sort">
-          <span class="material-symbols-outlined">sort</span>
-          <span>Sort</span>
-          <div id="sort-options">
-            <div data-value="name">Name</div>
-            <div data-value="lightness">Lightness</div>
-            <div data-value="group">Group</div>
-          </div>
-        </div>
-      </div>
-      <div id="container"></div>
-      <div id="grid-bottom"></div>
-    </section>
-    
-    
-    <!-- Color Modal -->
-    <section>
-      <div id="color-modal" class="hidden">
-        <div id="color-modal-content">
-          <div id="modal-content-close" class="material-symbols-outlined" onclick="modalclose()">close</div>
-          <div class="color-card-main">
-            <div class="color-card-display">
-              <div id="update-bookmark-icon" class="material-symbols-outlined" onclick="updateBookmarkArray(this,getComputedStyle(this.closest('.color-card-display')).backgroundColor)" >bookmark_add</div>
-              <div class="color-card-name" onclick="copyText(this, this.textContent)"></div>
-            </div>
-            <div class="color-card-hex"  onclick = "copyText(this, this.textContent.toLowerCase())"></div>
-            <div class="color-card-rgb" onclick = "copyText(this, this.textContent)"></div>
-            <div id="color-card-slider-label">Opacity:
-            <span id="color-card-slider-display" contenteditable="true" inputmode="numeric">100</span>%</div>
-            <input type="range" id="color-card-slider" min="0" max="100" step="1" value="100">
-          </div>
-          <div class="color-card-other"></div>
-        </div>
-      </div>
-    </section>
-    
-    
-    <!-- Back to Top -->
-    <aside>
-      <div id="back-to-top" class="material-symbols-outlined" title="Back To Top">arrow_upward</div>
-    </aside>
-    
-    
-    <!-- Bookmark -->
-    <aside>
-      <div id="bookmark-modal">
-        <div id="bookmark">
-        </div>
-      </div>
-    </aside>
-    
-    
-    <!-- Search Bar -->
-    <section id="search-modal" class="hidden">
-      <div>
-        <input type="search"  id="search-box" placeholder="Search" oninput="debounceSearch(this.value, displaySearchSuggestionText)">
-      </div>
-      <div id="search-suggestion-box" class="hidden"></div>
-    </section>
-    
-    
-    <!-- Main Page -->
-    <section id="main-page" class="hidden">
-      <div class="input-div">
-        <span>Name</span>
-        <input type="search" id="name-input" placeholder="name" class="input-box" oninput="convert(this.id, this.value)">
-        <span class="material-symbols-outlined" onclick="copyText(null, document.getElementById('name-input').value)">content_copy</span>
-      </div>
-      <div class="input-div">
-        <span>Hex</span>
-        <input type="search" id="hex-input" class="input-box" placeholder="121212" value="#" oninput="convert(this.id, this.value)">
-        <span class="material-symbols-outlined" onclick="copyText(null, document.getElementById('hex-input').value.toLowerCase())">content_copy</span>
-      </div>
-      <div class="input-div">
-        <span>Rgb</span>
-        <input type="search" id="rgb-input" class="input-box" placeholder="12, 12, 12" value="rgb" oninput="convert(this.id, this.value)">
-        <span class="material-symbols-outlined" onclick="copyText(null, document.getElementById('rgb-input').value.toLowerCase())">content_copy</span>
-      </div>
-      <div class="input-div">
-        <span>Hsl</span>
-        <input type="search" id="hsl-input" class="input-box" placeholder="12, 12, 12" value="hsl" oninput="convert(this.id, this.value)">
-        <span class="material-symbols-outlined" onclick="copyText(null, document.getElementById('hsl-input').value.toLowerCase())">content_copy</span>
-      </div>
-      <div class="input-div">
-        <input type="color" id="color-input" oninput="convert(this.id, this.value)">
-      </div>
-      <div class="output-div">
-        <div id="color-output">
-          <div class="material-symbols-outlined" onclick="updateBookmarkArray(this,getComputedStyle(this.closest('#color-output')).backgroundColor)" >bookmark_add</div>
-        </div>
-      </div>
-      <div class="input-div">
-        <span>Red</span>
-        <input id="red-slider" class="slider" type="range" min="0" max="255" oninput="convert(this.id, this.value)">
-        <span class="material-symbols-outlined slider-btn" data-slider="red-slider" data-step="1">stat_1</span>
-        <span class="material-symbols-outlined slider-btn" data-slider="red-slider" data-step="-1">stat_minus_1</span>
-      </div>
-      <div class="input-div">
-        <span>Green</span>
-        <input id="green-slider" class="slider" type="range" min="0" max="255" oninput="convert(this.id, this.value)">
-        <span class="material-symbols-outlined slider-btn" data-slider="green-slider" data-step="1">stat_1</span>
-        <span class="material-symbols-outlined slider-btn" data-slider="green-slider" data-step="-1">stat_minus_1</span>
-      </div>
-      <div class="input-div">
-        <span>Blue</span>
-        <input id="blue-slider" class="slider" type="range" min="0" max="255" oninput="convert(this.id, this.value)">
-        <span class="material-symbols-outlined slider-btn" data-slider="blue-slider" data-step="1">stat_1</span>
-        <span class="material-symbols-outlined slider-btn" data-slider="blue-slider" data-step="-1">stat_minus_1</span>
-      </div>
-      <div class="palette-div">
-        <p>UI Theme Preview</p>
-        <div id="theme-color-output"></div>
-      </div>
-      <div class="palette-div">
-        <p>Monochrome</p>
-        <div id="monochrome-color-output"></div>
-      </div>
-      <div class="palette-div">
-        <p>Complementary</p>
-        <div id="complementary-color-output"></div>
-      </div>
-      <div class="palette-div">
-        <p>Analogous</p>
-        <div id="analogous-color-output"></div>
-      </div>
-      <div class="palette-div">
-        <p>Triadic</p>
-        <div id="triadic-color-output"></div>
-      </div>
-      <div class="palette-div">
-        <p>Tetradic</p>
-        <div id="tetradic-color-output"></div>
-      </div>
-      <div class="palette-div">
-        <p>Shades-Tints-Tones</p>
-        <div id="stt-color-output"></div>
-      </div>
-      <div class="palette-div">
-        <p>Similar</p>
-        <div id="aesthetic-color-output"></div>
-      </div>
-    </section>
-    
-    
-    <!-- Footer -->
-    <footer>
-      <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 150 1300 200" class="wave-svg">
-        <path class="st1 path1" d="M 0 250 C 600 450 650 100 1300 250 L 1300 550 L 0 550 L 0 250"></path>
-        <path class="st1 path2" d="M 0 250 C 600 100 650 450 1300 250 L 1300 550 L 0 550 L 0 250"></path>
-        <path class="st1 path3" d="M 0 250 C 950 350 950 150 1300 250 L 1300 550 L 0 550 L 0 250"></path>
-        <path class="st1 path4" d="M 0 250 C 350 150 350 350 1300 250 L 1300 550 L 0 550 L 0 250"></path>
-      </svg>
-      <div id="footer-text">
-        <span>Designed & developed by Piyush Kumar Singh</span>
-        <span>© 2025 Powered by tints & tones</span>
-      </div>
-    </footer>
-  </body>
-</html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="author" content="Piyush Kumar Singh">
+  <meta name="description" content="Explore all 16.7 million colors, convert HEX, RGB and HSL, pick colors from images, build palettes and check contrast.">
+  <meta name="keywords" content="color picker, image color picker, hex, rgb, hsl, palette, contrast checker, color blindness">
+  <meta property="og:title" content="Colours — explore 16M colors">
+  <meta property="og:description" content="Color converter, image color picker, palettes, contrast checker and color blindness simulation.">
+  <meta property="og:image" content="https://pushpiyush.github.io/color/preview.png">
+  <meta property="og:url" content="https://pushpiyush.github.io/color/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Colours</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%235F9EA0'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fleur+De+Leah&family=IBM+Plex+Serif:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/index.css">
+  <script src="js/colors.js" defer></script>
+  <script src="js/index.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" class="defs" aria-hidden="true">
+    <filter id="cb-protanopia"><feColorMatrix values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+    <filter id="cb-deuteranopia"><feColorMatrix values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
+    <filter id="cb-tritanopia"><feColorMatrix values="1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0"/></filter>
+    <filter id="cb-achromatopsia"><feColorMatrix values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/></filter>
+  </svg>
 
-<!-- Storage 
-Add colour blindness simulation so that user could check how the colour appears to different persons with different disability
--->
+  <header id="top-bar">
+    <h1 id="title">Colours</h1>
+    <div id="top-actions">
+      <button class="icon-btn" id="theme-btn" title="Switch theme" aria-label="Switch theme"><span class="ms">dark_mode</span><span class="text">Theme</span></button>
+      <button class="icon-btn" id="bookmarks-btn" title="Bookmarks" aria-label="Bookmarks"><span class="ms">bookmark</span><span class="text">Saved</span></button>
+    </div>
+  </header>
+
+  <nav id="nav" aria-label="Sections">
+    <button data-view="spectrum"><span class="ms">dashboard</span><span class="label">Spectrum</span></button>
+    <button data-view="named"><span class="ms">text_format</span><span class="label">Named</span></button>
+    <button data-view="home"><span class="ms">deployed_code</span><span class="label">Home</span></button>
+    <button data-view="search"><span class="ms">search</span><span class="label">Search</span></button>
+    <button data-view="more"><span class="ms">menu</span><span class="label">More</span></button>
+  </nav>
+
+  <main>
+    <!-- Home -->
+    <section id="view-home" class="view">
+      <div id="color-output" class="hero">
+        <div class="hero-top">
+          <span>Today you are looking at</span>
+          <div class="output-actions">
+            <button class="icon-btn" id="output-palette" title="Add to palette" aria-label="Add to palette"><span class="ms">playlist_add</span></button>
+            <button class="icon-btn" id="output-bookmark" title="Bookmark" aria-label="Bookmark"><span class="ms">bookmark_add</span></button>
+            <button class="glass-btn" id="surprise">Surprise me</button>
+          </div>
+        </div>
+        <div>
+          <p id="hero-name"></p>
+          <div class="hero-values">
+            <button id="hero-hex" title="Copy"></button>
+            <button id="hero-rgb" title="Copy"></button>
+            <button id="hero-hsl" title="Copy"></button>
+          </div>
+        </div>
+      </div>
+      <div class="home-grid">
+        <div class="panel">
+          <h2>Goes well with</h2>
+          <div id="related" class="strip"></div>
+        </div>
+        <div class="panel" id="image-panel">
+          <h2>Start from your own</h2>
+          <div class="field"><label for="quick-hex">Hex</label><input id="quick-hex" type="text" autocomplete="off" spellcheck="false"></div>
+          <label id="drop-zone" for="image-file">
+            <span class="ms">add_photo_alternate</span>
+            <strong>Upload, paste or drop an image</strong>
+            <small>It stays on your device.</small>
+          </label>
+          <input id="image-file" type="file" accept="image/*" class="visually-hidden">
+          <div id="image-work" hidden>
+            <div id="canvas-wrap">
+              <canvas id="image-canvas"></canvas>
+              <canvas id="loupe" width="110" height="110" hidden></canvas>
+            </div>
+            <p class="hint">Tap or click the image to pick a color.</p>
+            <p class="sub">Main colors</p>
+            <div id="image-colors" class="chips"></div>
+            <div class="row"><label class="btn" for="image-file">Change image</label><button class="btn" id="image-remove">Remove</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" id="converter">
+        <h2>Converter</h2>
+        <div class="converter-grid">
+          <div>
+          <div class="field"><label for="name-input">Name</label><input id="name-input" type="text" placeholder="No name" autocomplete="off" spellcheck="false"><button class="icon-btn" data-copy="name-input" aria-label="Copy name"><span class="ms">content_copy</span></button></div>
+          <div class="field"><label for="hex-input">Hex</label><input id="hex-input" type="text" placeholder="#5F9EA0" autocomplete="off" spellcheck="false"><button class="icon-btn" data-copy="hex-input" aria-label="Copy hex"><span class="ms">content_copy</span></button></div>
+          <div class="field"><label for="rgb-input">RGB</label><input id="rgb-input" type="text" placeholder="rgb(95, 158, 160)" autocomplete="off" spellcheck="false"><button class="icon-btn" data-copy="rgb-input" aria-label="Copy RGB"><span class="ms">content_copy</span></button></div>
+          <div class="field"><label for="hsl-input">HSL</label><input id="hsl-input" type="text" placeholder="hsl(182, 25%, 50%)" autocomplete="off" spellcheck="false"><button class="icon-btn" data-copy="hsl-input" aria-label="Copy HSL"><span class="ms">content_copy</span></button></div>
+          <div class="field"><label for="color-input">Picker</label><input id="color-input" type="color"></div>
+          </div>
+          <div id="sliders"></div>
+        </div>
+      </div>
+      <div id="harmonies"></div>
+    </section>
+
+    <!-- Named and Spectrum and Search share the toolbar pieces -->
+    <section id="view-named" class="view" hidden>
+      <h2>HTML Named Colors</h2>
+      <p class="lead">HTML supports 141 named colors—predefined words like <code>crimson</code>, <code>lavender</code>, and <code>royalBlue</code> that browsers instantly recognize without needing hex codes or RGB values.</p>
+      <div class="toolbar-slot"></div>
+      <div class="card-grid"></div>
+      <p class="lead">In these colors live sunsets you haven’t seen yet,<br>mornings you still dream about,<br>and quiet evenings you wish would last forever.<br><br>Take the one that feels like your heart, and let it paint your world.</p>
+    </section>
+
+    <section id="view-spectrum" class="view" hidden>
+      <h2>The Entire Spectrum — 16,777,216 Colors</h2>
+      <p class="lead">In 24-bit color, each pixel can mix red, green, and blue values between 0 and 255, creating 256 × 256 × 256 = 16,777,216 possible colors.</p>
+      <div id="spectrum">
+        <div id="spectrum-window" tabindex="0" aria-label="All colors"></div>
+        <div id="spectrum-bar" role="scrollbar" aria-label="Position in spectrum" aria-controls="spectrum-window" aria-valuemin="0" aria-valuemax="100" tabindex="0"><div id="spectrum-thumb"></div></div>
+      </div>
+      <p class="hint">Tip: Staring at every single one might take you a while. Don’t worry — your favorites will find you first.</p>
+    </section>
+
+    <section id="view-search" class="view" hidden>
+      <h2>Search</h2>
+      <form id="search-form" role="search">
+        <input id="search-box" type="search" placeholder="Name, #hex, rgb() or hsl()" autocomplete="off" spellcheck="false">
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <div id="suggestions"></div>
+      <p id="search-status" class="hint" aria-live="polite"></p>
+      <div class="toolbar-slot"></div>
+      <div class="card-grid"></div>
+    </section>
+
+    <section id="view-more" class="view" hidden>
+      <h2>More</h2>
+      <div class="more-grid">
+        <div class="panel">
+          <h3>Color blindness simulation</h3>
+          <p class="hint">Applies to the whole site. It is an approximation.</p>
+          <select id="vision">
+            <option value="">Off (normal vision)</option>
+            <option value="protanopia">Protanopia (no red cones)</option>
+            <option value="deuteranopia">Deuteranopia (no green cones)</option>
+            <option value="tritanopia">Tritanopia (no blue cones)</option>
+            <option value="achromatopsia">Achromatopsia (no color)</option>
+          </select>
+        </div>
+        <div class="panel">
+          <h3>Contrast checker</h3>
+          <div class="field"><label for="fg-hex">Text</label><input type="color" id="fg-color" aria-label="Text color"><input type="text" id="fg-hex" spellcheck="false"></div>
+          <div class="field"><label for="bg-hex">Back</label><input type="color" id="bg-color" aria-label="Background color"><input type="text" id="bg-hex" spellcheck="false"></div>
+          <button class="btn" id="swap">Swap</button>
+          <div id="contrast-sample"><p class="big">Large sample text</p><p>Normal sample text, the way a paragraph would look.</p></div>
+          <p id="ratio"></p>
+          <ul id="verdicts"></ul>
+        </div>
+        <div class="panel">
+          <h3>My palettes</h3>
+          <p class="hint">Add colors with the <span class="ms inline">playlist_add</span> button, then save them together.</p>
+          <div id="draft" class="chips"></div>
+          <form id="palette-form" class="row">
+            <input id="palette-name" type="text" placeholder="Palette name" maxlength="40">
+            <button class="btn" type="submit">Save</button>
+            <button class="btn" type="button" id="draft-clear">Clear</button>
+          </form>
+          <div id="palettes"></div>
+        </div>
+        <div class="panel">
+          <h3>Recently viewed</h3>
+          <div id="recent" class="chips"></div>
+        </div>
+        <div class="panel">
+          <h3>About</h3>
+          <p>Colours is a color explorer by Piyush Kumar Singh, first built while learning HTML, CSS and JavaScript.</p>
+          <p><a href="https://github.com/pushpiyush/color" target="_blank" rel="noopener">View the code on GitHub</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sort / Similar toolbar, moved into the open section -->
+  <template id="toolbar-template">
+    <div class="toolbar">
+      <div class="menu">
+        <button class="btn menu-toggle" aria-expanded="false"><span class="ms">blur_on</span>Similar</button>
+        <form class="menu-body similar-form" hidden>
+          <label>Radius<input name="radius" type="number" min="1" max="60" value="20"></label>
+          <label>Step<input name="step" type="number" min="2" max="30" value="5"></label>
+          <label>Limit<input name="limit" type="number" min="1" max="100" value="50"></label>
+          <button class="btn primary" type="submit">Generate</button>
+        </form>
+      </div>
+      <span class="count"></span>
+      <div class="menu right">
+        <button class="btn menu-toggle" aria-expanded="false"><span class="ms">sort</span>Sort</button>
+        <div class="menu-body" hidden>
+          <button data-sort="default">Default</button>
+          <button data-sort="name">Name</button>
+          <button data-sort="lightness">Lightness</button>
+          <button data-sort="group">Group</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <div id="color-modal" class="overlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="Color details">
+      <button class="icon-btn close" id="modal-close" aria-label="Close"><span class="ms">close</span></button>
+      <div class="detail">
+        <div id="modal-swatch">
+          <button class="icon-btn" id="modal-bookmark" title="Bookmark" aria-label="Bookmark"><span class="ms">bookmark_add</span></button>
+          <span id="modal-name"></span>
+        </div>
+        <div class="values">
+          <button class="value" id="modal-hex" title="Copy"></button>
+          <button class="value" id="modal-rgb" title="Copy"></button>
+          <label>Opacity <input id="opacity-number" type="number" min="0" max="100">%</label>
+          <input id="opacity" type="range" min="0" max="100" aria-label="Opacity">
+          <button class="btn" id="modal-palette"><span class="ms">playlist_add</span>Palette</button>
+        </div>
+      </div>
+      <div id="modal-nine"></div>
+    </div>
+  </div>
+
+  <div id="drawer" class="overlay">
+    <aside class="drawer-body" aria-label="Bookmarks">
+      <button class="icon-btn close" id="drawer-close" aria-label="Close"><span class="ms">close</span></button>
+      <h2 class="script">Bookmark</h2>
+      <div id="bookmark-list"></div>
+    </aside>
+  </div>
+
+  <button id="vision-chip" hidden></button>
+  <button id="to-top" aria-label="Back to top" title="Back to top" hidden><span class="ms">arrow_upward</span></button>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    <svg viewBox="0 150 1300 200" class="wave-svg" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M 0 250 C 600 450 650 100 1300 250 L 1300 550 L 0 550 L 0 250"/>
+      <path d="M 0 250 C 600 100 650 450 1300 250 L 1300 550 L 0 550 L 0 250"/>
+      <path d="M 0 250 C 950 350 950 150 1300 250 L 1300 550 L 0 550 L 0 250"/>
+      <path d="M 0 250 C 350 150 350 350 1300 250 L 1300 550 L 0 550 L 0 250"/>
+    </svg>
+    <div id="footer-text">
+      <span>Designed &amp; developed by Piyush Kumar Singh</span>
+      <span>© 2025 Powered by tints &amp; tones</span>
+    </div>
+  </footer>
+</body>
+</html>
